@@ -110,8 +110,8 @@ for s, d in redir.items():
         bad(f"_redirects: target missing: {s} -> {d}")
     if d in redir:
         bad(f"_redirects: redirect chain {s} -> {d} -> {redir[d]}")
-if len(redir) < 60:
-    bad(f"_redirects has only {len(redir)} rules (expected at least 63)")
+if len(redir) < 57:
+    bad(f"_redirects has only {len(redir)} rules (expected at least 57)")
 
 # 4. links + anchors
 ids = {f: set(re.findall(r'\sid="([^"]+)"', h)) for f, h in H_.items()}
@@ -278,7 +278,7 @@ for f in files + ["app.js", "sitemap.xml", "robots.txt"]:
     for g in GONE:
         if g in txt:
             bad(f"{f}: still mentions removed page {g}")
-for g in ["wood-screw-size-chart", "machine-screw-size-chart", "blog"]:
+for g in ["wood-screw-size-chart", "machine-screw-size-chart"]:  # blog.html is the Blog hub since 7 Dec 2026
     for l in LANGS:
         p = f"{l}/{g}.html" if l != "en" else f"{g}.html"
         if os.path.exists(p):

@@ -35,9 +35,27 @@ def n(x, dp):  # number without trailing zeros
 
 
 H1 = ParagraphStyle("h1", fontName="Helvetica-Bold", fontSize=17, leading=20, spaceAfter=2)
-SUB = ParagraphStyle("sub", fontName="Helvetica", fontSize=9, leading=12, textColor=colors.HexColor("#5c554d"), spaceAfter=8)
+SUB = ParagraphStyle("sub", fontName="Helvetica", fontSize=9, leading=12, textColor=colors.HexColor("#6b7280"), spaceAfter=8)
 NOTE = ParagraphStyle("note", fontName="Helvetica", fontSize=8, leading=10.5, textColor=colors.HexColor("#333333"), spaceBefore=6)
 ACCENT = colors.HexColor("#111111")
+LINK = "#2563eb"
+UTM = "?utm_source=pdf&utm_medium=printable&utm_campaign=size-chart"
+SITE = "https://screwchart.com/"
+CTA = ParagraphStyle("cta", fontName="Helvetica", fontSize=8.6, leading=13, textColor=colors.HexColor("#111111"))
+
+
+def link(path, text):
+    return f'<link href="{SITE}{path}{UTM}" color="{LINK}"><u>{text}</u></link>'
+
+
+def cta_box(lead, items):
+    """A grey call-to-action box with clickable links: [(path, text), ...]."""
+    body = f"<b>{lead}</b><br/>" + "<br/>".join(link(pth, txt) + f" - {why}" for pth, txt, why in items)
+    t = Table([[Paragraph(body, CTA)]], colWidths=[7.3 * inch])
+    t.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#f5f5f5")),
+                           ("LEFTPADDING", (0, 0), (-1, -1), 10), ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+                           ("TOPPADDING", (0, 0), (-1, -1), 8), ("BOTTOMPADDING", (0, 0), (-1, -1), 8)]))
+    return [Spacer(1, 10), t]
 
 
 def table(header, rows, widths):
@@ -47,7 +65,7 @@ def table(header, rows, widths):
         ("FONT", (0, 1), (0, -1), "Helvetica-Bold", 8.4),
         ("BACKGROUND", (0, 0), (-1, 0), ACCENT), ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
         ("ALIGN", (1, 0), (-1, -1), "CENTER"), ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f7ede1")]),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f5f5f5")]),
         ("LINEBELOW", (0, -1), (-1, -1), 0.6, ACCENT), ("TOPPADDING", (0, 0), (-1, -1), 3.4), ("BOTTOMPADDING", (0, 0), (-1, -1), 3.4),
     ]))
     return t
@@ -64,7 +82,10 @@ def page_imperial():
     return [Paragraph("Inch machine screws (UNC and UNF)", H1),
             Paragraph("Sizes #0 to 1 inch. Tap drills are for a 75% thread. Clearance drills are for close, normal and loose fits.", SUB),
             table(hdr, rows, [0.55, 0.72, 0.72, 0.5, 0.72, 0.5, 0.72, 0.82, 0.82, 0.82]),
-            Paragraph("Sources: ASME B1.1 (diameter, threads per inch), 75% tap-drill chart (tap drills), ASME B18.2.8 (clearance holes). A dash means no standard thread in that series.", NOTE)]
+            Paragraph("Sources: ASME B1.1 (diameter, threads per inch), 75% tap-drill chart (tap drills), ASME B18.2.8 (clearance holes). A dash means no standard thread in that series.", NOTE)] + cta_box(
+                "Look up any size on screwchart.com", [("", "screwchart.com", "type a size like #8 or 1/4-20 and get the thread and drill bit"),
+                ("screw-size-chart", "screwchart.com/screw-size-chart", "the full inch chart with diagrams"),
+                ("drill-bit-to-screw-size", "screwchart.com/drill-bit-to-screw-size", "drill bit finder and screw matcher")])
 
 
 def page_wood():
@@ -78,7 +99,9 @@ def page_wood():
             Paragraph("Drill sizes are in fractions of an inch with the decimal equivalent in brackets.", SUB),
             table(hdr, rows, [0.6, 0.85, 0.85, 1.55, 1.55, 1.3]),
             Paragraph("Guidance only. Published charts disagree, and the right pilot size depends on the wood species and its hardness. "
-                      "Drill a test hole in a scrap of your board first. Source: manufacturer wood-screw pilot-hole guidance.", NOTE)]
+                      "Drill a test hole in a scrap of your board first. Source: manufacturer wood-screw pilot-hole guidance.", NOTE)] + cta_box(
+                "Not sure which wood screw you have?", [("drill-bit-to-screw-size", "screwchart.com/drill-bit-to-screw-size", "pilot and clearance holes for any size, plus a screw matcher"),
+                ("blog/how-to-measure-a-screw-size", "screwchart.com/blog/how-to-measure-a-screw-size", "how to measure a screw size with a caliper")])
 
 
 def page_metric():
@@ -92,7 +115,9 @@ def page_metric():
     return [Paragraph("Metric machine screws (M1.6 to M24)", H1),
             Paragraph("Coarse pitch is the standard thread; fine pitches are listed with their tap drill in brackets. Tap drill = diameter minus pitch.", SUB),
             table(hdr, rows, [0.5, 0.7, 0.7, 0.75, 1.5, 0.8, 0.72, 0.85, 0.78]),
-            Paragraph("Sources: ISO 261 / ISO 262 (diameter, pitch), tap drill = d - P, clearance holes per ISO 273 (fine H12 / medium H13 / coarse H14).", NOTE)]
+            Paragraph("Sources: ISO 261 / ISO 262 (diameter, pitch), tap drill = d - P, clearance holes per ISO 273 (fine H12 / medium H13 / coarse H14).", NOTE)] + cta_box(
+                "Metric sizes, interactive", [("metric-screw-size-chart", "screwchart.com/metric-screw-size-chart", "the full metric chart online"),
+                ("", "screwchart.com", "look up M6, M8 x 1 and more in one step")])
 
 
 def footer(c, doc):
@@ -100,10 +125,18 @@ def footer(c, doc):
     c.setFont("Helvetica", 7.5)
     c.setFillColor(colors.HexColor("#555555"))
     c.drawString(0.6 * inch, 0.55 * inch, f"screwchart.com   |   Reference only, not an engineering specification. Test on scrap before drilling.   |   Data verified {VERIFIED}")
+    c.linkURL(SITE + UTM, (0.6 * inch, 0.5 * inch, 0.6 * inch + c.stringWidth("screwchart.com", "Helvetica", 7.5), 0.55 * inch + 9), relative=0)
     c.drawRightString(letter[0] - 0.6 * inch, 0.55 * inch, f"Page {doc.page} of 3")
     c.setStrokeColor(ACCENT)
     c.setLineWidth(1.4)
     c.line(0.6 * inch, letter[1] - 0.45 * inch, letter[0] - 0.6 * inch, letter[1] - 0.45 * inch)
+    top = letter[1] - 0.33 * inch
+    c.setFont("Helvetica-Bold", 8.5); c.setFillColor(colors.HexColor(LINK))
+    label = "Free size lookup: screwchart.com"
+    c.drawRightString(letter[0] - 0.6 * inch, top, label)
+    w = c.stringWidth(label, "Helvetica-Bold", 8.5); x1 = letter[0] - 0.6 * inch
+    c.setStrokeColor(colors.HexColor(LINK)); c.setLineWidth(0.5); c.line(x1 - w, top - 1.5, x1, top - 1.5)
+    c.linkURL(SITE + UTM, (x1 - w, top - 3, x1, top + 9), relative=0)
     c.restoreState()
 
 

@@ -24,8 +24,8 @@ class H(http.server.SimpleHTTPRequestHandler):
         if key in REDIR:
             self.send_response(301); self.send_header("Location", REDIR[key]); self.end_headers(); return None
         f = os.path.join(ROOT, path.lstrip("/"))
-        if os.path.isdir(f): self.path = path.rstrip("/") + "/index.html"
-        elif not os.path.exists(f) and os.path.exists(f + ".html"): self.path = path + ".html"
+        if os.path.exists(f + ".html") and not path.endswith("/"): self.path = path + ".html"
+        elif os.path.isdir(f): self.path = path.rstrip("/") + "/index.html"
         elif not os.path.exists(f):
             body = open(os.path.join(ROOT, "404.html"), "rb").read()
             self.send_response(404); self.send_header("Content-Type", "text/html; charset=utf-8")

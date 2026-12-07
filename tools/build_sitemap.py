@@ -12,7 +12,7 @@ os.chdir(ROOT)
 BASE = "https://screwchart.com"
 LANGS = ["en", "es", "pt", "de", "fr", "ja"]
 ORDER = ["index", "screw-size-chart", "metric-screw-size-chart", "drill-bit-to-screw-size",
-         "blog/how-to-measure-a-screw-size", "sources-and-method", "about", "contact", "privacy"]
+         "blog", "blog/how-to-measure-a-screw-size", "sources-and-method", "about", "contact", "privacy"]
 lastmod = datetime.date.today().isoformat()
 if "--lastmod" in sys.argv:
     lastmod = sys.argv[sys.argv.index("--lastmod") + 1]
