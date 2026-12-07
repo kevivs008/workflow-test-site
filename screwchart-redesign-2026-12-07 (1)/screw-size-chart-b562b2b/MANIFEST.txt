@@ -1,0 +1,9 @@
+Screw Size Chart - screwchart.com
+Snapshot taken: 2026-12-07
+Source: https://github.com/kevivs008/screw-size-chart (public)
+Commit: b562b2b
+Commit date: 2026-11-21 05:11:21 +0000
+Commit message: Consolidate to 34 indexable URLs (96 -> 34), 301s for merged pages
+Tracked files: 63
+Contents: complete repository working tree at this commit, excluding .git
+Live site: https://screwchart.com
